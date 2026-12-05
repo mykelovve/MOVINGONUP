@@ -1,0 +1,51 @@
+# Current setup status (WWE 2K26 + Gorilla Studio / Moving Renders)
+
+Last updated: 2026-12-05. Read this first when picking the work up again.
+
+## Game and Moving Renders
+- Game build: `WWE2K26_x64.exe` TimeDateStamp `0x6AED7585` (6 Nov 2026), SizeOfImage `0x3C760000`.
+- Moving Renders 4.30 does not know this build ("game version: UNKNOWN", "match of 0").
+  Fix: `movingrenders-build-patch/` - 12 bytes replace the 24 Sep 2026 build-table entry:
+  stamp/size above, wrestler slot list `0x4AC0530` (MatchCast "slots" - 4), objects `0x4A44DF0`
+  (MatchCast "objects"). Patched fingerprint `5F5AEEFEBEF4E4DE`, original 4.30 `43061CF2C38C3B72`.
+- `Install_MovingRenders_Fix.bat` patches in place: the game's `Plugins` copy AND Gorilla Studio's own
+  `engine\plugin` copy (Studio `GorillaStudio_v1.0.4` copies its original back otherwise).
+  Re-run it after any Studio update. After a game update, redo the patch with the new build's
+  timestamp/size and the addresses from a fresh `MatchCast.log` ("characters: ... slots, objects").
+- Moving Renders also needs `sign-in: OK` (sign in with the ORIGINAL Gorilla Studio).
+
+## Match cards
+- Working bake: `TITAVUSREVATCHCARD-<date>.cak` from the user's Discovery project `TITAVUSREVATCHCARD`
+  (196 cards, all 8-type / 32 slots) + `aew2026-extended/AllOut_AllInDay_for_TITAVUSREVATCHCARD.zip`
+  (All Out 2026, All In 2026 NIGHT rebuilt from Titavius' current card, All In DAY = NIGHT copies).
+- Bake name must sort AFTER `titavius_*` (CakeHook mounts alphabetically; the later mod wins).
+  A bake named `Movingrendersarenas-...` loaded before Titavius and lost; one baked as a new project
+  was refused by the game. Keep exactly ONE card bake in `mods`.
+- Tools: `tools/patch_layouts.py`, `tools/audit_layouts.py` (8 types: base 4 with a template card,
+  then `3on3`,`6man`, then `1on2`,`1on3`).
+
+## Mods that the game refuses (CakeHook retries them every 8 s for ~3.5 min -> matchup stalls)
+`discovery_characters_alternates.cak`, `discovery_characters_TNA_past.cak`, `Rev24_NXT_2026.cak`
+(+1 more on 4 Dec). Keep them and older duplicate bakes in `mods_off`.
+
+## Plugins
+- MatchCast: user runs the patched Nov 17 build (fingerprint `FE5B32EA12B5E66B...`), compatible.
+  SkipIntro has no effect in it; FastBoot still works.
+- BoothLab/BoothSwap 0.44: froze matchups only in the AEW arenas listed in `BoothSwap.txt`
+  (800-849). Kept out; next step = `Plugins\boothswap.log` from a freezing run.
+- StreamerFX 0.2.29: only supports the 28 Oct build; refuses safely on 6 Nov. Port needs the exe.
+- revap_plug.dlp (decrypts Rev's REVCAK01 caks via file-API hooks + Okinover runtime exe) and
+  revap_studio.dlp (IAT-hooks Bink, arena videos/lighting): not yet tested cleanly with Moving Renders.
+- UIExtended.asi: arena/character select extension (Arenas.ini, Character.ini), hooks
+  onStartMatch, no Bink. Not yet ruled in or out for the AEW freeze.
+- Rename to disable = name must END in `.off` (`x.off.dlp` still loads).
+
+## Helper scripts (in `movingrenders-build-patch/`)
+`Install_MovingRenders_Fix.bat`, `Plugin_Test_Switch.bat` (move plugins out/in one at a time),
+`Check_For_Claude.bat` (read-only report to the Desktop).
+
+## Open items
+- User to sign in (status showed `sign-in: OFF` on 4 Dec) and clean the duplicates/refused mods.
+- BoothSwap log; UIExtended's ini files; StreamerFX port (needs exe); Rev plugins clean test.
+- Studio: last shipped build 1.7.39 (saved Discovery taunt library) - on top of the older Studio base;
+  if the user's Studio was updated, port the fixes onto the new DLL before installing.

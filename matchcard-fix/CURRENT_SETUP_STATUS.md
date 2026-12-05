@@ -12,6 +12,12 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   `engine\plugin` copy (Studio `GorillaStudio_v1.0.4` copies its original back otherwise).
   Re-run it after any Studio update. After a game update, redo the patch with the new build's
   timestamp/size and the addresses from a fresh `MatchCast.log` ("characters: ... slots, objects").
+- Slot-order fix (5 Dec): 4.30 read the first 8 entries of the game's character table as the match
+  wrestlers. In this build that table also holds the referee/others and is not in slot order, so 1v1s
+  counted as 3-4 and renders landed on the wrong side/centre. `mr_slot_patch.py` adds a 137-byte helper
+  in the .text slack (rva 0xdc70) that maps slot -> character via the slot list (v1+4, 8-byte entries,
+  count at v1+0x800, same as MatchCast) and redirects the 4 reads (rva b283, b504, b5be, b887).
+  Full-fix fingerprint `C950F0914C85E90E`. The install .bat applies it to original or build-only files.
 - Moving Renders also needs `sign-in: OK` (sign in with the ORIGINAL Gorilla Studio).
 
 ## Match cards

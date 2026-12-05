@@ -11,6 +11,9 @@ What's new
 - A profile copied from another character (your commentary Nigel #731 was made from
   Roman Reigns) now shows its own Discovery name. If that name is in no ENG.sdb it shows
   "Roman Reigns copy (#731)" instead of pretending to be Roman Reigns.
+- Follows your changes: a re-export (new or removed characters) is picked up the next time
+  BoothLab reads the data, and a newer date-stamped export of the same project
+  (MyProject-20261205-101500) replaces the older one automatically.
 - boothlab_discovery.log next to BoothLab.exe says which folders and ENG.sdb it used.
 
 Do NOT click "Update now" in BoothLab: the official update replaces this build.

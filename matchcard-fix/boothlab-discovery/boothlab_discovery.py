@@ -4,7 +4,7 @@
 # - Names come from the chosen folder's ENG.sdb first, then every other Discovery ENG.sdb found.
 # - A profile copied from a base character (e.g. a commentary Nigel made from Roman Reigns) uses its
 #   own Discovery name; if that name is in no ENG.sdb it shows "<base> copy (#id)", never the base name.
-import os, sys, json, time
+import os, sys, json, time, re
 from nucleo import lectores
 
 CUSTOM_KEY_START = 0xFFFF0000
@@ -45,6 +45,7 @@ def _files(root):
 _SKIP = {'windows', 'program files', 'program files (x86)', 'programdata', '$recycle.bin', 'node_modules',
          '.git', 'appdata\\local\\temp', 'steamapps', 'packages', 'microsoft', 'google', 'mozilla', 'nvidia corporation'}
 _FOUND = None
+_FOUND_AT = 0.0
 
 def _search_roots():
     home = os.path.expanduser('~')
@@ -59,8 +60,8 @@ def _search_roots():
 
 def find_exports(max_depth=6, budget_s=8.0):
     """Folders holding Discovery character data, newest first."""
-    global _FOUND
-    if _FOUND is not None:
+    global _FOUND, _FOUND_AT
+    if _FOUND is not None and time.time() - _FOUND_AT < 30:
         return _FOUND
     t0 = time.time(); hits = {}
     for root in _search_roots():
@@ -83,11 +84,54 @@ def find_exports(max_depth=6, budget_s=8.0):
                     stamp = max(os.path.getmtime(p) for p in f.values() if p)
                     hits[top] = (stamp, f)
     _FOUND = [(k, v[1]) for k, v in sorted(hits.items(), key=lambda kv: -kv[1][0])]
+    _FOUND_AT = time.time()
     _log('found %d Discovery export(s): %s' % (len(_FOUND), '; '.join(k for k, _ in _FOUND[:6])))
     return _FOUND
 
 def _config_path():
     return os.path.join(_here(), 'config.json')
+
+_STAMP = re.compile(r'[-_ ]?\d{8}[-_]\d{6}$')
+
+def _project(folder):
+    return _STAMP.sub('', os.path.basename(folder.rstrip('\\/'))).casefold()
+
+def _data_mtime(folder):
+    f = _files(folder)
+    times = [os.path.getmtime(p) for p in f.values() if p]
+    return max(times) if times else 0.0
+
+def _newer_same_project(cur):
+    """A newer export of the same Discovery project (name without its date stamp)."""
+    best, best_t = None, _data_mtime(cur)
+    for top, f in find_exports():
+        if os.path.normcase(top) != os.path.normcase(cur) and _project(top) == _project(cur) and f['roster']:
+            t = _data_mtime(top)
+            if t > best_t:
+                best, best_t = top, t
+    return best
+
+def _save_folder(cfg, folder, why):
+    cfg['bakeme'] = folder
+    try:
+        with open(_config_path(), 'w', encoding='utf-8') as fh:
+            json.dump(cfg, fh, indent=2)
+        _log('data folder set to %s (%s)' % (folder, why))
+    except OSError as e:
+        _log('could not save config.json: %s' % e)
+
+# BoothLab re-reads the data only when the folder's date changes; a re-export rewrites files in
+# Roster\ and Sdb\ without changing it. Report the newest data file's date for data folders.
+_real_getmtime = os.path.getmtime
+def _getmtime(path):
+    t = _real_getmtime(path)
+    try:
+        if os.path.isdir(path):
+            t = max(t, _data_mtime(path))
+    except OSError:
+        pass
+    return t
+os.path.getmtime = _getmtime
 
 def _autoset_folder():
     try:
@@ -97,21 +141,22 @@ def _autoset_folder():
         cfg = {}
     cur = cfg.get('bakeme')
     if cur and os.path.isdir(cur) and _files(cur)['roster']:
+        newer = _newer_same_project(cur)
+        if newer:
+            _save_folder(cfg, newer, 'newer export of the same project')
         return
     found = [e for e in find_exports() if e[1]['roster']]
     if not found:
         _log('no Discovery character data found; choose the folder in Settings')
         return
-    cfg['bakeme'] = found[0][0]
-    try:
-        with open(_config_path(), 'w', encoding='utf-8') as fh:
-            json.dump(cfg, fh, indent=2)
-        _log('data folder set to %s' % found[0][0])
-    except OSError as e:
-        _log('could not save config.json: %s' % e)
+    _save_folder(cfg, found[0][0], 'newest Discovery export found')
 
 # ---------- reading ----------
 def _arena_source_parts(root):
+    newer = _newer_same_project(root) if root and os.path.isdir(root) else None
+    if newer:
+        _log('reading %s instead of the older %s' % (newer, root))
+        root = newer
     parts = _original_parts(root)
     for key, path in _files(root).items():
         if path:

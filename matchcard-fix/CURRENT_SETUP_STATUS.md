@@ -33,7 +33,9 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   SkipIntro has no effect in it; FastBoot still works.
 - BoothLab/BoothSwap 0.44: froze matchups only in the AEW arenas listed in `BoothSwap.txt`
   (800-849). Kept out; next step = `Plugins\boothswap.log` from a freezing run.
-- StreamerFX 0.2.29: only supports the 28 Oct build; refuses safely on 6 Nov. Port needs the exe.
+- StreamerFX 0.2.29: ported to the 6 Nov build (sent 5 Dec, not committed): its 12-entry hook table
+  (.data rva 0x1e018, stride 0x30) +0x820, create_ib +0x830, all 16-byte checks verified against the
+  user's exe. Patched fingerprint 7C08436D40A66CF1 (original 7C0192CEEB97FEF4).
 - revap_plug.dlp (decrypts Rev's REVCAK01 caks via file-API hooks + Okinover runtime exe) and
   revap_studio.dlp (IAT-hooks Bink, arena videos/lighting): not yet tested cleanly with Moving Renders.
 - UIExtended.asi: arena/character select extension (Arenas.ini, Character.ini), hooks
@@ -46,6 +48,6 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
 
 ## Open items
 - User to sign in (status showed `sign-in: OFF` on 4 Dec) and clean the duplicates/refused mods.
-- BoothSwap log; UIExtended's ini files; StreamerFX port (needs exe); Rev plugins clean test.
+- BoothSwap log; UIExtended's ini files; StreamerFX port test (log should say ACTIVE); Rev plugins clean test.
 - Studio: last shipped build 1.7.39 (saved Discovery taunt library) - on top of the older Studio base;
   if the user's Studio was updated, port the fixes onto the new DLL before installing.

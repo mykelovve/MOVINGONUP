@@ -52,6 +52,11 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   (exe file size qword, name ptr, 21 game addresses, +0xB8 stamp, +0xBC PE checksum) + 2 entries of 0x2C8 at
   rva 0x36600 (size key + 88 addresses). Builds known: 2026-10-07 (6AB5B298) and 2026-10-28 (6AD18546).
   No byte signatures, so a port needs the 28 Oct exe to map ~110 addresses (or the author's update).
+- AltBelts 1.3 beta (older copy, 9 Dec): builds up to 2026-10-07 only; entry = size, name, 20 addresses
+  (same first 20 as 2.1.4). 4 hooks carry prologue signatures (resolver/match/scene/props, entry offsets
+  16/24/32/40). Found in the 6 Nov exe: resolver 0x140e2a0f0 (call site +0x210c ok), match 0x140a79e50,
+  scene 0x140a95320, props 0x140a96080. Unverified: return-address checks (+0x30/+0x38), code range
+  (+0x40/+0x48) and 12 globals (+0x50..+0xa8) -> still needs the 28 Oct exe to port safely.
 - BoothSwap: 731 and 921 (like 538/720) never load -> every arena using them freezes at the matchup.
   9 Dec BoothSwap.txt: those seats set to '-' (game's own), Collision 801 tests Nigel 701.
 

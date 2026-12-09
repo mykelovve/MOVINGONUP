@@ -48,6 +48,13 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   onStartMatch, no Bink. Not yet ruled in or out for the AEW freeze.
 - Rename to disable = name must END in `.off` (`x.off.dlp` still loads).
 
+- AltBelts 2.1.4 beta: inactive on the 6 Nov build. Build table in .rdata: 2 entries of 0xC0 at rva 0x36480
+  (exe file size qword, name ptr, 21 game addresses, +0xB8 stamp, +0xBC PE checksum) + 2 entries of 0x2C8 at
+  rva 0x36600 (size key + 88 addresses). Builds known: 2026-10-07 (6AB5B298) and 2026-10-28 (6AD18546).
+  No byte signatures, so a port needs the 28 Oct exe to map ~110 addresses (or the author's update).
+- BoothSwap: 731 and 921 (like 538/720) never load -> every arena using them freezes at the matchup.
+  9 Dec BoothSwap.txt: those seats set to '-' (game's own), Collision 801 tests Nigel 701.
+
 ## Helper scripts (in `movingrenders-build-patch/`)
 `Install_MovingRenders_Fix.bat`, `Plugin_Test_Switch.bat` (move plugins out/in one at a time),
 `Check_For_Claude.bat` (read-only report to the Desktop).

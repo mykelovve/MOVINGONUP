@@ -1,5 +1,5 @@
 @echo off
-rem Black-screen test. 1 = all plugins off except mod_menu + Gorilla_Finder. 2 = put them back.
+rem Black-screen test. 1 = all plugins off except mod_menu + Gorilla_Finder + CakeHook. 2 = put them back.
 rem 3 = move entrance/camera/movie mods out of mods.  4 = put them back.
 rem Only what THIS bat switched off is put back. Nothing is deleted.
 net session >nul 2>&1
@@ -22,9 +22,9 @@ if (-not $game) { Write-Host 'WWE 2K26 folder not found. Put this bat in the WWE
 $plug = Join-Path $game 'plugins'; $mods = Join-Path $game 'mods'
 $plugList = Join-Path $plug '_blacktest_off.txt'
 $modBak = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WWE2K26 black test (mods out)'
-$keep = @('mod_menu.dlp','gorilla_finder.dlp')
+$keepRx = '^(mod_menu|gorilla_finder)\.dlp$|cake'
 Write-Host "Game: $game"; Write-Host ''
-Write-Host '1 = all plugins OFF except mod_menu + Gorilla_Finder'
+Write-Host '1 = all plugins OFF except mod_menu + Gorilla_Finder + CakeHook'
 Write-Host '2 = plugins back ON (the ones option 1 turned off)'
 Write-Host '3 = move entrance / camera / entrance-movie mods OUT of mods'
 Write-Host '4 = put those mods back'
@@ -32,7 +32,7 @@ $a = Read-Host 'Choose 1-4'
 switch ($a) {
  '1' {
    $done = @()
-   Get-ChildItem -LiteralPath $plug -File | Where-Object { $_.Name -match '\.(asi|dlp)$' -and ($keep -notcontains $_.Name.ToLowerInvariant()) } | ForEach-Object {
+   Get-ChildItem -LiteralPath $plug -File | Where-Object { $_.Name -match '\.(asi|dlp)$' -and ($_.Name -notmatch $keepRx) } | ForEach-Object {
      Rename-Item -LiteralPath $_.FullName -NewName ($_.Name + '.off'); $done += $_.Name; Write-Host "off  $($_.Name)" }
    Add-Content -LiteralPath $plugList -Value $done
    Write-Host ''; Write-Host "$($done.Count) plugin(s) off. Play a 1v1 WITH entrances, then run me again and pick 2." -ForegroundColor Green

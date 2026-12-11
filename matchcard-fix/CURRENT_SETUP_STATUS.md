@@ -92,3 +92,10 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   have rows in all 7 other show tables: 34, 201, 202, 301, 602, 629, 643, 675, 676, 800 (AEW
   Dynamite 2026), 809, 810 (All In London), 890 (WM27), 943 (WM42 N2). Unconfirmed as the cause.
 - fbdump.py / rows.py: generic FlatBuffers (.jsfb) dumpers used for this.
+
+## Crash 11 Dec 18:49 (CrashLogger, characters-only setup)
+- AV at exe+0x27CE133 on a worker thread 81 s after start. FlatBuffers read: table (RSI) field 8
+  (vtable +0x14, table +0x1C) holds uoffset 0xFFFFFFFF -> sub-table pointer = field + 0xFFFFFFFF.
+- Function sits among material/shader parameter names (g_fHairMeshPrm*, g_dyeHack, g_roughMult,
+  g_fLineJit*): a model's material data. No discovery_data .jsfb has that pattern -> likely inside a
+  character mod's .cak. Next: read table bytes / path from the .dmp.

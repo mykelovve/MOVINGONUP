@@ -5,7 +5,7 @@ b64 = base64.b64encode(asi).decode()
 sha = hashlib.sha256(asi).hexdigest().upper()
 lines = '\n'.join(textwrap.wrap(b64, 120))
 bat = r'''@echo off
-rem CrashLogger 1.0 for WWE 2K26 - catches EVERY crash, with or without MatchCast.
+rem CrashLogger 1.1 for WWE 2K26 - catches EVERY crash, with or without MatchCast.
 rem  1 = install: puts CrashLogger.asi in plugins, and turns on Windows crash dumps for the game
 rem  2 = remove both
 rem Crash reports: WWE 2K26\plugins\CrashLogger\  (CrashLogger.log + crash-<date>.txt + .dmp)

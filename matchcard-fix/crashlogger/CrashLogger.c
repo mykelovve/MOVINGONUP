@@ -99,6 +99,41 @@ static const char *codeName(DWORD c) {
     }
 }
 
+
+/* hex + text around an address, and readable names (5+ chars) within +-64 KB of it */
+static void memAround(HANDLE h, const char *label, DWORD64 a) {
+    if (!a || findMod(a)) return;                       /* code/global addresses are not interesting */
+    BYTE *p = (BYTE *)(a & ~(DWORD64)15);
+    BYTE *from = p - 128, *to = p + 256;
+    if (!readable(from, 1)) from = p;
+    if (!readable(p, 1)) { out(h, "  %s %016llX: not readable\r\n", label, (unsigned long long)a); return; }
+    out(h, "  %s %016llX:\r\n", label, (unsigned long long)a);
+    for (BYTE *q = from; q < to; q += 16) {
+        if (!readable(q, 16)) break;
+        char line[100]; int n = _snprintf(line, sizeof line, "    %c%016llX ", q == p ? '>' : ' ', (unsigned long long)(DWORD64)q);
+        for (int i = 0; i < 16; i++) n += _snprintf(line + n, sizeof line - n, "%02X%s", q[i], i == 7 ? "  " : " ");
+        line[n++] = ' ';
+        for (int i = 0; i < 16; i++) line[n++] = (q[i] >= 32 && q[i] < 127) ? q[i] : '.';
+        line[n] = 0; out(h, "%s\r\n", line);
+    }
+    /* readable text nearby: asset / file / material names (checked one 4 KB page at a time) */
+    BYTE *lo = (BYTE *)(((DWORD64)p - 65536) & ~(DWORD64)4095), *hi = p + 65536; int found = 0;
+    out(h, "    text within 64 KB:");
+    for (BYTE *pg = lo; pg < hi && found < 40; pg += 4096) {
+        if (!readable(pg, 4096)) continue;
+        BYTE *end = pg + 4096;
+        for (BYTE *q = pg; q < end && found < 40; ) {
+            int len = 0;
+            while (q + len < end && len < 120 && q[len] >= 32 && q[len] < 127) len++;
+            if (len >= 6 && (q + len >= end || q[len] == 0)) {
+                int letters = 0; for (int i = 0; i < len; i++) if ((q[i] | 32) >= 'a' && (q[i] | 32) <= 'z') letters++;
+                if (letters * 2 >= len) { out(h, "\r\n      %+6lld  %.*s", (long long)(q - p), len, (const char *)q); found++; }
+            }
+            q += len ? len : 1;
+        }
+    }
+    out(h, "\r\n");
+}
 static void report(HANDLE h, EXCEPTION_POINTERS *ep, const char *kind) {
     EXCEPTION_RECORD *er = ep->ExceptionRecord; CONTEXT *c = ep->ContextRecord;
     char w[160], ts[32]; stamp(ts, sizeof ts, FALSE);
@@ -146,6 +181,10 @@ static void report(HANDLE h, EXCEPTION_POINTERS *ep, const char *kind) {
         DWORD64 v = sp[i];
         if (isCode(v)) { where(w, sizeof w, v); out(h, "  rsp+%04X  %s\r\n", i * 8, w); shown++; }
     }
+    out(h, "\r\nmemory the crashing code was using:\r\n");
+    if ((er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION) && er->NumberParameters >= 2) memAround(h, "bad address", er->ExceptionInformation[1]);
+    memAround(h, "RSI", c->Rsi); memAround(h, "RDX", c->Rdx); memAround(h, "RBX", c->Rbx);
+    memAround(h, "RCX", c->Rcx); memAround(h, "RDI", c->Rdi); memAround(h, "R14", c->R14);
     out(h, "\r\nloaded modules (not Windows):\r\n");
     for (int i = 0; i < g_nmods; i++) {
         { char low[MAX_PATH]; lstrcpynA(low, g_mods[i].path, sizeof low); CharLowerA(low);
@@ -182,7 +221,7 @@ static LONG WINAPI onCrash(EXCEPTION_POINTERS *ep) {
     if (!InterlockedExchange(&g_dumped, 1)) {
         g_dumpEp = ep; g_dumpTid = GetCurrentThreadId();
         HANDLE t = CreateThread(NULL, 0, dumpThread, NULL, 0, NULL);
-        if (t) { WaitForSingleObject(t, 60000); CloseHandle(t); }
+        if (t) { WaitForSingleObject(t, 20000); CloseHandle(t); }
     }
     LONG r = EXCEPTION_CONTINUE_SEARCH;
     if (g_prev && g_prev != onCrash) r = g_prev(ep);
@@ -242,7 +281,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID r) {
         HANDLE h = openLog(g_log, FALSE); if (h != INVALID_HANDLE_VALUE) CloseHandle(h);  /* new log each session */
         char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, MAX_PATH);
         BYTE *b = (BYTE *)GetModuleHandleA(NULL); IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
-        logline("CrashLogger 1.0 loaded in %s (game build %08lX)", exe, nt->FileHeader.TimeDateStamp);
+        logline("CrashLogger 1.1 loaded in %s (game build %08lX)", exe, nt->FileHeader.TimeDateStamp);
         logline("crash reports and dumps go to %s", g_dir);
         g_prev = SetUnhandledExceptionFilter(onCrash);
         AddVectoredExceptionHandler(1, onFirstChance);

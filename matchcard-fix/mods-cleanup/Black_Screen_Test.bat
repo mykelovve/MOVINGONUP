@@ -1,5 +1,5 @@
 @echo off
-rem Black-screen test. 1 = all plugins off except mod_menu + Gorilla_Finder + CakeHook. 2 = put them back.
+rem Black-screen test. 1 = all plugins off except mod_menu + Gorilla_Finder + CakeHook + BloodOverhaul. 2 = put them back.
 rem 3 = move entrance/camera/movie mods out of mods.  4 = put them back.
 rem Only what THIS bat switched off is put back. Nothing is deleted.
 net session >nul 2>&1
@@ -22,9 +22,9 @@ if (-not $game) { Write-Host 'WWE 2K26 folder not found. Put this bat in the WWE
 $plug = Join-Path $game 'plugins'; $mods = Join-Path $game 'mods'
 $plugList = Join-Path $plug '_blacktest_off.txt'
 $modBak = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'WWE2K26 black test (mods out)'
-$keepRx = '^(mod_menu|gorilla_finder)\.dlp$|cake'
+$keepRx = '^(mod_menu|gorilla_finder)\.dlp$|cake|blood'
 Write-Host "Game: $game"; Write-Host ''
-Write-Host '1 = all plugins OFF except mod_menu + Gorilla_Finder + CakeHook'
+Write-Host '1 = all plugins OFF except mod_menu + Gorilla_Finder + CakeHook + BloodOverhaul'
 Write-Host '2 = plugins back ON (the ones option 1 turned off)'
 Write-Host '3 = move entrance / camera / entrance-movie mods OUT of mods'
 Write-Host '4 = put those mods back'

@@ -69,3 +69,14 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
 - BoothSwap log; UIExtended's ini files; StreamerFX port test (log should say ACTIVE); Rev plugins clean test.
 - Studio: last shipped build 1.7.39 (saved Discovery taunt library) - on top of the older Studio base;
   if the user's Studio was updated, port the fixes onto the new DLL before installing.
+
+## Crash 11 Dec 2026 (arena 800, match load)
+- MatchCast crash handler: AV at exe+0xFE1CEC reading 0x8F7DBFFBC7, ~3.5 s after BoothSwap logged
+  the commentators spawned (BoothSwap.txt was absent, so BoothSwap changed nothing).
+- exe+0xFE1CE1 `call [rbx+8]` (object factory of a type descriptor) returned a garbage non-null
+  pointer; +0xFE1CEC reads its vtable. Caller exe+0xD920C1 loops over a component list
+  (r15+0xA0) creating each by type id. Called from match/scene setup (exe+0x1386A49 vcall +0x28).
+- All 16 frames are in the game exe; no plugin frames. Points at bad/conflicting asset data
+  for something in that match (wrestler/attire/arena), not a plugin hook.
+- New since the last good run: AJ STYLES PACK-20261210 (loaded alongside the older
+  AJ STYLES PACK-20261111 export), jeff hardy pack-20261210, GFX2K26_7-20261209.

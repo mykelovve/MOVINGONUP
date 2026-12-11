@@ -80,3 +80,15 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   for something in that match (wrestler/attire/arena), not a plugin hook.
 - New since the last good run: AJ STYLES PACK-20261210 (loaded alongside the older
   AJ STYLES PACK-20261111 export), jeff hardy pack-20261210, GFX2K26_7-20261209.
+
+## Black screen after entrance / after match (from ~9 Dec 2026)
+- Not plugins: still black with only mod_menu, Gorilla_Finder, CakeHook, BloodOverhaul on.
+  Re-baking discovery_data brings it back. Crowd audio continues; MatchCast F1 menu still draws.
+- MatchCast event log: entrance cutscene 426 ends, the second entrance never starts.
+- Discovery data changes: 9 Dec 01:49 every CreateShow table saved (Create-a-Show);
+  9 Dec 03:40 ArenaData + SpecialArenasData + MatchUpScreenAsset + CutsceneArenaChangeList +
+  CommentatorBooths (arena save); 10 Dec 03:40-03:54 Belts, Props, MatchCreator, NameplateAnimeData.
+- CreateShow tables are keyed by arena/show id. TransitionMenuAssetData has no row for ids that
+  have rows in all 7 other show tables: 34, 201, 202, 301, 602, 629, 643, 675, 676, 800 (AEW
+  Dynamite 2026), 809, 810 (All In London), 890 (WM27), 943 (WM42 N2). Unconfirmed as the cause.
+- fbdump.py / rows.py: generic FlatBuffers (.jsfb) dumpers used for this.

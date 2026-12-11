@@ -1,6 +1,7 @@
 @echo off
 rem Black-screen test. 1 = all plugins off except mod_menu + Gorilla_Finder + CakeHook + BloodOverhaul. 2 = put them back.
-rem 3 = move entrance/camera/movie mods out of mods.  4 = put them back.
+rem 3 = move the NEWEST mods (made/added 9 Dec 2026 or later) out.  5 = move entrance/camera/movie mods out.
+rem 4 = put every mod this bat moved back.
 rem Only what THIS bat switched off is put back. Nothing is deleted.
 net session >nul 2>&1
 if %errorlevel% neq 0 (
@@ -26,9 +27,10 @@ $keepRx = '^(mod_menu|gorilla_finder)\.dlp$|cake|blood'
 Write-Host "Game: $game"; Write-Host ''
 Write-Host '1 = all plugins OFF except mod_menu + Gorilla_Finder + CakeHook + BloodOverhaul'
 Write-Host '2 = plugins back ON (the ones option 1 turned off)'
-Write-Host '3 = move entrance / camera / entrance-movie mods OUT of mods'
-Write-Host '4 = put those mods back'
-$a = Read-Host 'Choose 1-4'
+Write-Host '3 = move the NEWEST mods (9 Dec 2026 or later) OUT of mods'
+Write-Host '4 = put back every mod this bat moved out'
+Write-Host '5 = move entrance / camera / entrance-movie mods OUT of mods'
+$a = Read-Host 'Choose 1-5'
 switch ($a) {
  '1' {
    $done = @()
@@ -45,14 +47,15 @@ switch ($a) {
    Remove-Item -LiteralPath $plugList
    Write-Host 'Plugins back on.' -ForegroundColor Green
  }
- '3' {
-   $pat = '^(_entrances|CameraTaunt|discovery_movies)'
-   $files = @(Get-ChildItem -LiteralPath $mods -Filter *.cak -File | Where-Object { $_.Name -match $pat })
+ { $_ -eq '3' -or $_ -eq '5' } {
+   if ($a -eq '5') { $files = @(Get-ChildItem -LiteralPath $mods -Filter *.cak -File | Where-Object { $_.Name -match '^(_entrances|CameraTaunt|discovery_movies)' }) }
+   else { $cut = Get-Date '2026-12-09'; $files = @(Get-ChildItem -LiteralPath $mods -Filter *.cak -File | Where-Object { $_.LastWriteTime -ge $cut -or $_.CreationTime -ge $cut -or $_.Name -match '-202612(09|[1-3]\d)-\d{6}' }) }
+   if ($files) { Write-Host 'Will move out:'; $files | ForEach-Object { Write-Host "  $($_.Name)   ($($_.LastWriteTime))" }; if ((Read-Host 'OK? (Y/N)') -notmatch '^[Yy]') { Write-Host 'Nothing moved.'; return } }
    if (-not $files) { Write-Host 'None of those mods are in the mods folder.'; return }
    New-Item -ItemType Directory -Path $modBak -Force | Out-Null
    foreach ($f in $files) { Move-Item -LiteralPath $f.FullName -Destination $modBak; Write-Host "out  $($f.Name)" }
    Write-Host ''; Write-Host "Moved to: $modBak" -ForegroundColor Green
-   Write-Host 'Play a 1v1 WITH entrances (default entrances will play), then run me again and pick 4.'
+   Write-Host 'Play a 1v1 WITH entrances to the end of the match, then run me again and pick 4.'
  }
  '4' {
    if (-not (Test-Path -LiteralPath $modBak)) { Write-Host 'Nothing to put back.'; return }

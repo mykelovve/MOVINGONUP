@@ -99,3 +99,12 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
 - Function sits among material/shader parameter names (g_fHairMeshPrm*, g_dyeHack, g_roughMult,
   g_fLineJit*): a model's material data. No discovery_data .jsfb has that pattern -> likely inside a
   character mod's .cak. Next: read table bytes / path from the .dmp.
+
+## Crash A repeat — 12 Dec 20:11:48 (CrashLogger 1.0 report, empty .dmp)
+- Same address exe+0xFE1CEC, same stack as 10 Dec, 334 s after launch, main thread (match setup).
+- Type descriptor exe+0x46CC240 = {id 0x2A1, factory 0x1411CCB20, 0x1446CC150}. Sibling factories
+  (0x294 -> 0x11D1370, 0x284 -> 0x11C9790) are plain allocators (alloc 0xE0 / 0x330 bytes from the
+  pool at [0x4A537A0]+0x38B40). Factory 0x2A1 itself starts with a jmp into the protected/obfuscated region.
+- Returned pointer 0x21CB4901BE2 is unaligned -> allocator handed back a corrupted block = heap
+  corruption from earlier, not a bad asset read at this spot. Crash B (bad FlatBuffers offset) fits the same picture.
+- New plugin this run: revap_studio.dlp. Next test: plugins off except CakeHook/mod_menu/Gorilla_Finder, stock match.

@@ -112,3 +112,10 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   bad ptr 0x21EF8DB1011 (odd). Always the same type 0x2A1 whose factory is in the protected region ->
   deterministic, more like anti-tamper reacting to patched game code than random heap damage.
   Still CrashLogger 1.0. Same plugin set incl. revap_studio.dlp.
+
+## Crash C — 13 Dec 12:10:02 (CrashLogger 1.2, 158 s in, main thread)
+- exe+0x1A2A9E6 `cmp dword [rcx+8],-1`: loop over 121 (0x79) slots of the big global manager at
+  [exe+0x4D890D0] (4236 code refs; +0x102 active flag, +0x78 slot table). Slot 0 holds 0xA541D0480,
+  which is no longer mapped -> use-after-free (object destroyed, slot not cleared).
+- Caller exe+0x23E7D34 is a state machine (state at +0x58, sets 7 after) -> scene transition.
+- All plugins still loaded (BoothSwap absent this run). Plugins-off test still not done.

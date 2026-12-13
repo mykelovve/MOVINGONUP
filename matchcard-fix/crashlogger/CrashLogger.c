@@ -278,10 +278,12 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD why, LPVOID r) {
         char *s = strrchr(me, '\\'); if (s) *s = 0;
         _snprintf(g_dir, sizeof g_dir, "%s\\CrashLogger", me); CreateDirectoryA(g_dir, NULL);
         _snprintf(g_log, sizeof g_log, "%s\\CrashLogger.log", g_dir);
+        { char prev[MAX_PATH]; _snprintf(prev, sizeof prev, "%s\\CrashLogger.previous.log", g_dir);
+          MoveFileExA(g_log, prev, MOVEFILE_REPLACE_EXISTING); }   /* keep last session's log */
         HANDLE h = openLog(g_log, FALSE); if (h != INVALID_HANDLE_VALUE) CloseHandle(h);  /* new log each session */
         char exe[MAX_PATH]; GetModuleFileNameA(NULL, exe, MAX_PATH);
         BYTE *b = (BYTE *)GetModuleHandleA(NULL); IMAGE_NT_HEADERS *nt = (IMAGE_NT_HEADERS *)(b + ((IMAGE_DOS_HEADER *)b)->e_lfanew);
-        logline("CrashLogger 1.1 loaded in %s (game build %08lX)", exe, nt->FileHeader.TimeDateStamp);
+        logline("CrashLogger 1.2 loaded in %s (game build %08lX)", exe, nt->FileHeader.TimeDateStamp);
         logline("crash reports and dumps go to %s", g_dir);
         g_prev = SetUnhandledExceptionFilter(onCrash);
         AddVectoredExceptionHandler(1, onFirstChance);

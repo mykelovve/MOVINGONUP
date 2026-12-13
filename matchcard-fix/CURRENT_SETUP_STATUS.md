@@ -108,3 +108,7 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
 - Returned pointer 0x21CB4901BE2 is unaligned -> allocator handed back a corrupted block = heap
   corruption from earlier, not a bad asset read at this spot. Crash B (bad FlatBuffers offset) fits the same picture.
 - New plugin this run: revap_studio.dlp. Next test: plugins off except CakeHook/mod_menu/Gorilla_Finder, stock match.
+- 12 Dec 20:26:04 (761.8 s): Crash A AGAIN, identical stack/registers (RDX=0x2A1, RCX=0xE62, R9=0x731),
+  bad ptr 0x21EF8DB1011 (odd). Always the same type 0x2A1 whose factory is in the protected region ->
+  deterministic, more like anti-tamper reacting to patched game code than random heap damage.
+  Still CrashLogger 1.0. Same plugin set incl. revap_studio.dlp.

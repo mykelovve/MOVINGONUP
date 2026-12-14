@@ -119,3 +119,4 @@ Last updated: 2026-12-05. Read this first when picking the work up again.
   which is no longer mapped -> use-after-free (object destroyed, slot not cleared).
 - Caller exe+0x23E7D34 is a state machine (state at +0x58, sets 7 after) -> scene transition.
 - All plugins still loaded (BoothSwap absent this run). Plugins-off test still not done.
+- 13 Dec 23:05:13 (150 s): Crash A 4th time, identical (type 0x2A1, ptr 0xB0C8BC47C7 odd). All plugins still on.
